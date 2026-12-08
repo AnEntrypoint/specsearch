@@ -1,0 +1,11 @@
+{
+  "pw": ["password", "passcode"],
+  "password": ["passcode", "pass word"],
+  "sign in": ["log in", "login", "signin"],
+  "log in": ["sign in", "login"],
+  "cancel": ["terminate", "end", "stop"],
+  "refund": ["money back", "reimbursement"],
+  "money back": ["refund"],
+  "subscription": ["plan", "membership"],
+  "delete": ["remove", "erase"]
+}

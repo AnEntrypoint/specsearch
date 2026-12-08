@@ -1,0 +1,20 @@
+{
+  "name": "specsearch",
+  "version": "0.1.0",
+  "description": "Agent-free search over prepared item documents, indexed with FlexSearch",
+  "type": "module",
+  "bin": {
+    "specsearch": "bin/specsearch.mjs"
+  },
+  "scripts": {
+    "prepwork": "node bin/specsearch.mjs prepwork",
+    "search": "node bin/specsearch.mjs search",
+    "test": "node --test test/search.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "flexsearch": "0.8.212"
+  }
+}

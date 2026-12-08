@@ -1,0 +1,14 @@
+{
+  "id": "refund-policy",
+  "title": "Refund policy",
+  "summary": "When refunds are issued, how long they take, and how to request one.",
+  "path": "docs/billing/refund-policy",
+  "aliases": ["money back guarantee", "return an order"],
+  "tags": ["billing", "orders"],
+  "scenarios": [
+    "how do I get my money back",
+    "can I return an order",
+    "how long do refunds take",
+    "I was charged twice and want a refund"
+  ]
+}
