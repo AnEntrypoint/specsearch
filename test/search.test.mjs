@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { analyze } from "../src/files.mjs";
 import { buildDocuments } from "../src/prepwork.mjs";
-import { createSearcher } from "../src/search.mjs";
+import { createSearcher, exportIndex } from "../src/search.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { documents, gaps, synonyms } = await analyze(root);
@@ -50,6 +50,13 @@ test("inflected words find the item by their base form", () => {
 
 test("a word query matches any item that contains the word", () => {
   assert.ok(topIds("subscription").includes("cancel-subscription"));
+});
+
+test("the prebuilt index gives the same results as a fresh build", () => {
+  const prebuilt = createSearcher({ synonyms, items: documents, flex: exportIndex(documents) });
+  for (const query of ["how do I get my money back", "pw reset", "cancle my subscription", "stop paying every month", "refunded", "subscription"]) {
+    assert.deepEqual(prebuilt(query, { limit: 10 }).map((r) => r.id), search(query, { limit: 10 }).map((r) => r.id), query);
+  }
 });
 
 test("an unrelated query returns nothing", () => {

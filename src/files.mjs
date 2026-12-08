@@ -2,8 +2,9 @@ import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { buildDocuments } from "./prepwork.mjs";
 import { brotli } from "./compress.mjs";
+import { exportIndex } from "./search.mjs";
 
-export const BUNDLE_VERSION = 2;
+export const BUNDLE_VERSION = 3;
 
 export function locations(root) {
   return {
@@ -29,7 +30,7 @@ export async function analyze(root) {
 export async function prepwork(root) {
   const result = await analyze(root);
   const where = locations(root);
-  const json = JSON.stringify({ version: BUNDLE_VERSION, synonyms: result.synonyms, items: result.documents });
+  const json = JSON.stringify({ version: BUNDLE_VERSION, synonyms: result.synonyms, items: result.documents, flex: exportIndex(result.documents) });
   const compressed = brotli(json);
   await mkdir(join(root, "index"), { recursive: true });
   await writeFile(where.documents, json + "\n");

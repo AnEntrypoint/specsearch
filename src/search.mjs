@@ -8,12 +8,16 @@ export const WEIGHTS = { title: 4, aliases: 3, scenarios: 3, words: 2.5, tags: 1
 const FIELDS = Object.keys(WEIGHTS);
 const FUZZY_CAP = 40;
 
-export function buildIndex(documents) {
-  const index = new Document({
+function newIndex() {
+  return new Document({
     tokenize: "forward",
     resolution: 9,
-    document: { id: "id", index: FIELDS }
+    document: { id: "id", index: [...FIELDS] }
   });
+}
+
+export function buildIndex(documents) {
+  const index = newIndex();
   for (const doc of documents) {
     index.add({
       id: doc.id,
@@ -25,6 +29,20 @@ export function buildIndex(documents) {
       summary: doc.summary
     });
   }
+  return index;
+}
+
+export function exportIndex(documents) {
+  const exported = {};
+  buildIndex(documents).export((key, data) => {
+    exported[key] = data;
+  });
+  return exported;
+}
+
+export function importIndex(exported) {
+  const index = newIndex();
+  for (const [key, data] of Object.entries(exported)) index.import(key, data);
   return index;
 }
 
@@ -44,7 +62,7 @@ export function createSearcher(bundle) {
   const documents = bundle.items;
   const synonyms = bundle.synonyms ?? {};
   const byId = new Map(documents.map((d) => [d.id, d]));
-  const index = buildIndex(documents);
+  const index = bundle.flex ? importIndex(bundle.flex) : buildIndex(documents);
 
   function collect(form, scores, seen) {
     let hits = 0;
@@ -72,7 +90,6 @@ export function createSearcher(bundle) {
         for (const form of lemmaCandidates(typo)) collect(form, scores, seen);
       }
     }
-    return hits;
   }
 
   return function search(query, { limit = 10 } = {}) {
