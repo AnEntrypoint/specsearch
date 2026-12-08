@@ -3,10 +3,10 @@ import { dirname, join } from "node:path";
 import { buildDocuments } from "./prepwork.mjs";
 import { buildBlob } from "./blob.mjs";
 import { brotliBytes } from "./compress.mjs";
+import { readItems } from "./items.mjs";
 
 export function locations(root) {
   return {
-    items: join(root, "data", "items"),
     synonyms: join(root, "data", "synonyms.json"),
     db: join(root, "db", "specsearch.bin"),
     dbCompressed: join(root, "db", "specsearch.bin.br"),
@@ -15,9 +15,7 @@ export function locations(root) {
 }
 
 export async function readSources(root) {
-  const dir = locations(root).items;
-  const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
-  return Promise.all(files.map(async (f) => JSON.parse(await readFile(join(dir, f), "utf8"))));
+  return readItems(root);
 }
 
 export async function analyze(root) {
@@ -48,7 +46,7 @@ export function planBatches(sources, gaps, batchSize) {
   for (let i = 0; i < ids.length; i += batchSize) {
     batches.push(ids.slice(i, i + batchSize).map((id) => ({
       id,
-      file: "data/items/" + id + ".json",
+      file: "data/items.ndjson",
       gaps: byId.get(id) ?? []
     })));
   }

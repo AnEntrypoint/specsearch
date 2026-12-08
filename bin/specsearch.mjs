@@ -7,6 +7,7 @@ import { loadSearch } from "../src/search.mjs";
 import { serve } from "../src/serve.mjs";
 import { buildWasm } from "../src/build.mjs";
 import { CHECKLIST } from "../src/checklist.mjs";
+import { runDb } from "../src/db-cli.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [command, ...rest] = process.argv.slice(2);
@@ -90,7 +91,11 @@ async function main() {
     console.log("serving " + root + " at http://localhost:" + port + "/");
     return;
   }
-  console.error("usage: specsearch prepwork [--strict] | build | gaps [--json] | prep-plan [--batch n] [--json] | search <query> [--limit n] [--json] | serve [port]");
+  if (command === "db") {
+    process.exitCode = await runDb(root, rest);
+    return;
+  }
+  console.error("usage: specsearch db list|show|put|rm|stats | prepwork [--strict] | build | gaps [--json] | prep-plan [--batch n] [--json] | search <query> [--limit n] [--json] | serve [port]");
   process.exitCode = 1;
 }
 

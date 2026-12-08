@@ -11,7 +11,7 @@ Search over prepared item documents. The engine is Rust compiled to WebAssembly.
 
 ## Layout
 
-- data/items/*.json: one source document per item.
+- data/items.ndjson: one item per line, the source of truth. Manage it with node bin/specsearch.mjs db list | show <id> | put <file|-> | rm <id> | stats.
 - data/synonyms.json: shared terms that expand every phrase.
 - db/specsearch.bin and db/specsearch.bin.br: the database the runtime loads.
 - engine/: the Rust crate. Cargo.lock is committed.
@@ -25,6 +25,7 @@ Search over prepared item documents. The engine is Rust compiled to WebAssembly.
 
 Node 18 or later and, to rebuild the wasm, Rust with the wasm32-unknown-unknown target.
 
+    node bin/specsearch.mjs db list             # list items
     node bin/specsearch.mjs prepwork            # write the database, list gaps
     node bin/specsearch.mjs build               # prepwork, then compile the wasm
     node bin/specsearch.mjs search "cancelling my subscriptions"

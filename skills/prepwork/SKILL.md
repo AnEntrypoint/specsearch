@@ -1,6 +1,6 @@
 ---
 name: prepwork
-description: Do the agentic search work once, ahead of time, so specsearch answers queries with no agent. For each item, write the phrasings a real person would type across every facet in the checklist, then close every gap the gap report lists. Use when adding, changing or reviewing items in data/items.
+description: Do the agentic search work once, ahead of time, so specsearch answers queries with no agent. For each item, write the phrasings a real person would type across every facet in the checklist, then close every gap the gap report lists. Use when adding, changing or reviewing items in data/items.ndjson.
 ---
 
 # prepwork
@@ -13,7 +13,7 @@ The search index is word based, not phrase based. Verb forms, plurals and irregu
 
 1. Run node bin/specsearch.mjs prep-plan --batch 5. It prints the checklist and the items grouped into batches, each with its current gaps.
 2. Start one agent per batch, all batches at once. Each agent edits only the files of its own batch. Give each agent the checklist and the item file(s) to edit.
-3. For each item, read the item's title, summary, aliases and tags, then write its source file data/items/<id>.json. Cover every checklist facet, in this order of importance:
+3. For each item, read the item's title, summary, aliases and tags, then write its source file the line for <id> in data/items.ndjson (edit it with node bin/specsearch.mjs db put <file|->). Cover every checklist facet, in this order of importance:
    - question: how, can, why, what, is, does, where, when, which, should;
    - felt problem: the symptom or error as the user sees it;
    - goal: what the user wants, without the product term;
@@ -32,7 +32,7 @@ The search index is word based, not phrase based. Verb forms, plurals and irregu
 
 ## Source file
 
-- id: lowercase slug, equal to the file name without .json.
+- id: lowercase slug, unique among the items in data/items.ndjson.
 - title, summary, and optional path.
 - aliases: other names the item goes by.
 - tags: topics, product areas, audiences.
