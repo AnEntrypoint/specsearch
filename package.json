@@ -1,16 +1,21 @@
 {
   "name": "specsearch",
-  "version": "0.2.0",
-  "description": "Agent-free search over prepared item documents, indexed with FlexSearch. Buildless: plain ES modules, vendored FlexSearch.",
+  "version": "0.3.0",
+  "description": "Agent-free search over prepared item documents. The engine is Rust compiled to wasm, with the database built in.",
   "type": "module",
-  "bin": { "specsearch": "bin/specsearch.mjs" },
+  "bin": {
+    "specsearch": "bin/specsearch.mjs"
+  },
   "scripts": {
     "prepwork": "node bin/specsearch.mjs prepwork",
+    "build": "node bin/specsearch.mjs build",
     "gaps": "node bin/specsearch.mjs gaps",
     "search": "node bin/specsearch.mjs search",
     "serve": "node bin/specsearch.mjs serve",
     "test": "node --test test/*.test.mjs"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "Apache-2.0"
 }

@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build the engine and the wasm
+        run: node bin/specsearch.mjs build
+
+      - name: Test
+        run: npm test
+
+      - name: Upload the wasm
+        uses: actions/upload-artifact@v4
+        with:
+          name: specsearch-wasm
+          path: wasm/

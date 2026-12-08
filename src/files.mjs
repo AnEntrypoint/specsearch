@@ -1,17 +1,14 @@
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { buildDocuments } from "./prepwork.mjs";
-import { brotli } from "./compress.mjs";
-import { exportIndex } from "./search.mjs";
-
-export const BUNDLE_VERSION = 3;
+import { buildBlob } from "./blob.mjs";
 
 export function locations(root) {
   return {
     items: join(root, "data", "items"),
     synonyms: join(root, "data", "synonyms.json"),
-    documents: join(root, "index", "documents.json"),
-    compressed: join(root, "index", "documents.json.br")
+    blob: join(root, "engine", "data", "index.bin"),
+    wasm: join(root, "wasm", "specsearch.wasm")
   };
 }
 
@@ -29,25 +26,11 @@ export async function analyze(root) {
 
 export async function prepwork(root) {
   const result = await analyze(root);
+  const blob = buildBlob(result.documents, result.synonyms);
   const where = locations(root);
-  const json = JSON.stringify({ version: BUNDLE_VERSION, synonyms: result.synonyms, items: result.documents, flex: exportIndex(result.documents) });
-  const compressed = brotli(json);
-  await mkdir(join(root, "index"), { recursive: true });
-  await writeFile(where.documents, json + "\n");
-  await writeFile(where.compressed, compressed);
-  return { ...result, sizes: { json: Buffer.byteLength(json) + 1, brotli: compressed.length } };
-}
-
-export async function loadBundle(root) {
-  let bundle;
-  try {
-    bundle = JSON.parse(await readFile(locations(root).documents, "utf8"));
-  } catch (error) {
-    if (error.code === "ENOENT") throw new Error("index/documents.json is missing: run specsearch prepwork first");
-    throw error;
-  }
-  if (bundle.version !== BUNDLE_VERSION) throw new Error("index/documents.json is version " + bundle.version + ", expected " + BUNDLE_VERSION + ": run specsearch prepwork again");
-  return bundle;
+  await mkdir(dirname(where.blob), { recursive: true });
+  await writeFile(where.blob, blob);
+  return { ...result, sizes: { blob: blob.length } };
 }
 
 export function planBatches(sources, gaps, batchSize) {

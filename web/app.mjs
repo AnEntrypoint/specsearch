@@ -1,8 +1,8 @@
-import { createSearcher } from "../src/search.mjs";
+import { loadSearch } from "../src/search.mjs";
 
 const input = document.getElementById("q");
 const list = document.getElementById("results");
-const search = createSearcher(await (await fetch("../index/documents.json")).json());
+const search = await loadSearch(await (await fetch("../wasm/specsearch.wasm")).arrayBuffer());
 
 function render() {
   const hits = search(input.value, { limit: 10 });

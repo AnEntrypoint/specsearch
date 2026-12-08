@@ -1,46 +1,34 @@
 # specsearch
 
-Search over prepared item documents, indexed with FlexSearch. Buildless: no bundler, no transpile, no npm install. Everything is plain ES modules, and FlexSearch is vendored in vendor/flexsearch.
+Search over prepared item documents. The engine is Rust compiled to WebAssembly, and the database is built into the same wasm file. At query time nothing runs except the wasm module: no agent, no index build, and no JSON parse on the device.
 
-FlexSearch matches words and word prefixes, not phrases. Search also expands each query at query time: synonyms from data/synonyms.json, and a fallback to typing-mistake variants when a word has no match. The stored index therefore holds only each item's own words, which keeps it small. So prepwork reduces every word to its base forms on both sides: items are indexed under the lemma candidates of each word (cancelling, cancelled and cancel all index as cancel), and each query word is looked up under its own candidates. Phrase variants are still generated for synonyms, spellings and typos.
+## What runs where
 
-The expensive work is done ahead of time. Prepwork, driven by the prepwork skill in skills/prepwork, expands each item into the phrasings people search with, and a gap report shows what is still missing. The result is written to index/documents.json and a Brotli copy to index/documents.json.br. At query time the index is built from those documents, so no agent is involved in search.
+- prepwork (Node, offline): validates the item sources in data/items, expands them into base words, prefix postings and synonyms, and writes engine/data/index.bin.
+- engine (Rust, engine/src/lib.rs): embeds index.bin with include_bytes!, normalizes the query, expands synonyms, lemmatizes words, falls back to typing-mistake variants, and scores with field weights.
+- build: compiles the engine to wasm32 and writes wasm/specsearch.wasm plus a Brotli copy.
+- runtime (src/search.mjs, web/): loads the wasm and calls it. No install step.
 
-## Agentic prep
-
-Prepwork is the agentic step, and it runs once, ahead of time. node bin/specsearch.mjs prep-plan prints the facet checklist and the items grouped into batches with their current gaps. Run one agent per batch, concurrently, as described in skills/prepwork/SKILL.md. Search itself never calls an agent.
-
-## Size and devices
-
-The index is written as a single bundle, documents.json (version 2), with its synonyms and each item's base words. On a 1,000 item corpus this is about 2 MB of JSON and 60 KB after Brotli, and the index builds in under a second in Node. Keep the bundle small by keeping item text short; do not store phrase variants in the source or the bundle.
-
-## Download size
-
-prepwork writes index/documents.json.br with Brotli quality 11. The server in bin/specsearch.mjs serves that file with Content-Encoding: br to any client that sends Accept-Encoding: br, and the browser decompresses it transparently when it fetches index/documents.json. Other static hosts need the same rule: serve index/documents.json.br as the body of index/documents.json with Content-Encoding: br.
+FlexSearch is kept only as a reference in test/reference-search.mjs. The parity test checks that the engine's top result agrees with it on a set of queries.
 
 ## Layout
 
 - data/items/*.json: one source document per item.
 - data/synonyms.json: shared terms that expand every phrase.
-- src/normalize.mjs, src/variants.mjs, src/expand.mjs: deterministic expansion. Pure, runs in Node and the browser.
-- src/lemma.mjs: word base forms for verbs, plurals and irregular verbs. Pure.
-- src/gaps.mjs, src/prepwork.mjs: gap checks and document building. Pure.
-- src/search.mjs: FlexSearch Document index with per-field weights. Pure.
-- src/compress.mjs: Brotli helpers using node:zlib.
-- src/files.mjs, src/serve.mjs: Node-only file access and a static server.
-- bin/specsearch.mjs: CLI.
-- web/: a static search page that loads index/documents.json.
-- vendor/flexsearch: FlexSearch 0.8.212 browser and Node ES module, unmodified.
+- engine/: the Rust crate. Cargo.lock is committed.
+- wasm/specsearch.wasm and wasm/specsearch.wasm.br: the build output the runtime loads.
+- src/: the JavaScript side (prepwork, blob writer, loader, build driver, static server).
+- skills/prepwork/SKILL.md: the agentic prep procedure.
+- .github/workflows/build.yml: builds the wasm and runs the tests on GitHub Actions.
 
 ## Usage
 
-Node 18 or later, nothing to install.
+Node 18 or later and, to rebuild the wasm, Rust with the wasm32-unknown-unknown target.
 
-    node bin/specsearch.mjs prepwork            # expand items, write index and brotli copy, list gaps
-    node bin/specsearch.mjs prepwork --strict   # same, exit 1 if any gap remains
-    node bin/specsearch.mjs gaps --json         # gap report only
+    node bin/specsearch.mjs prepwork            # expand items, write engine data, list gaps
+    node bin/specsearch.mjs build               # prepwork, then compile the wasm
     node bin/specsearch.mjs search "cancelling my subscriptions"
-    node bin/specsearch.mjs serve 8080          # then open http://localhost:8080/
+    node bin/specsearch.mjs serve 8080         # then open http://localhost:8080/
     npm test
 
-Open a static server on the repository root, not on web/, because the page fetches ../index/documents.json.
+Serve the repository root, not web/, because the page fetches ../wasm/specsearch.wasm.

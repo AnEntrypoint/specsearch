@@ -3,19 +3,25 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { analyze } from "../src/files.mjs";
+import { analyze, locations } from "../src/files.mjs";
 import { buildDocuments } from "../src/prepwork.mjs";
-import { createSearcher, exportIndex } from "../src/search.mjs";
+import { loadSearch } from "../src/search.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { documents, gaps, synonyms } = await analyze(root);
-const search = createSearcher({ synonyms, items: documents });
+const { documents, gaps, sources } = await analyze(root);
+const search = await loadSearch(readFileSync(locations(root).wasm));
 const topIds = (query) => search(query, { limit: 3 }).map((r) => r.id);
 
 test("every item carries its base words and no stored phrase variants", () => {
   for (const doc of documents) {
     assert.ok(doc.words.length >= 10, doc.id);
     assert.equal("queries" in doc, false, doc.id);
+  }
+});
+
+test("every item is findable by its own title", () => {
+  for (const source of sources) {
+    assert.ok(topIds(source.title).includes(source.id), source.id);
   }
 });
 
@@ -52,19 +58,20 @@ test("a word query matches any item that contains the word", () => {
   assert.ok(topIds("subscription").includes("cancel-subscription"));
 });
 
-test("the prebuilt index gives the same results as a fresh build", () => {
-  const prebuilt = createSearcher({ synonyms, items: documents, flex: exportIndex(documents) });
-  for (const query of ["how do I get my money back", "pw reset", "cancle my subscription", "stop paying every month", "refunded", "subscription"]) {
-    assert.deepEqual(prebuilt(query, { limit: 10 }).map((r) => r.id), search(query, { limit: 10 }).map((r) => r.id), query);
-  }
-});
-
 test("an unrelated query returns nothing", () => {
   assert.deepEqual(search("zzqqxx"), []);
 });
 
 test("an empty query returns nothing", () => {
   assert.deepEqual(search("   "), []);
+});
+
+test("results carry title, summary, path and score", () => {
+  const [hit] = search("refund", { limit: 1 });
+  assert.equal(hit.id, "refund-policy");
+  assert.equal(hit.title, "Refund policy");
+  assert.equal(hit.path, "docs/billing/refund-policy");
+  assert.ok(hit.score > 0);
 });
 
 test("sample items report the gaps they still have", () => {
@@ -93,8 +100,8 @@ test("a fully described item reports no gaps", () => {
   assert.deepEqual(buildDocuments([item]).gaps, []);
 });
 
-test("the browser build is vendored, not installed", () => {
-  assert.ok(existsSync(join(root, "vendor/flexsearch/flexsearch.bundle.module.min.mjs")));
+test("the engine is built into one wasm file with no runtime install", () => {
+  assert.ok(existsSync(locations(root).wasm));
   assert.equal(existsSync(join(root, "node_modules")), false);
 });
 
