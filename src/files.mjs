@@ -2,12 +2,14 @@ import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { buildDocuments } from "./prepwork.mjs";
 import { buildBlob } from "./blob.mjs";
+import { brotliBytes } from "./compress.mjs";
 
 export function locations(root) {
   return {
     items: join(root, "data", "items"),
     synonyms: join(root, "data", "synonyms.json"),
-    blob: join(root, "engine", "data", "index.bin"),
+    db: join(root, "db", "specsearch.bin"),
+    dbCompressed: join(root, "db", "specsearch.bin.br"),
     wasm: join(root, "wasm", "specsearch.wasm")
   };
 }
@@ -26,11 +28,13 @@ export async function analyze(root) {
 
 export async function prepwork(root) {
   const result = await analyze(root);
-  const blob = buildBlob(result.documents, result.synonyms);
+  const db = buildBlob(result.documents, result.synonyms);
+  const compressed = brotliBytes(db);
   const where = locations(root);
-  await mkdir(dirname(where.blob), { recursive: true });
-  await writeFile(where.blob, blob);
-  return { ...result, sizes: { blob: blob.length } };
+  await mkdir(dirname(where.db), { recursive: true });
+  await writeFile(where.db, db);
+  await writeFile(where.dbCompressed, compressed);
+  return { ...result, sizes: { db: db.length, dbCompressed: compressed.length } };
 }
 
 export function planBatches(sources, gaps, batchSize) {

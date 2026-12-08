@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { analyze, locations } from "../src/files.mjs";
 import { buildDocuments } from "../src/prepwork.mjs";
+import { buildBlob } from "../src/blob.mjs";
 import { loadSearch } from "../src/search.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { documents, gaps, sources } = await analyze(root);
-const search = await loadSearch(readFileSync(locations(root).wasm));
+const { documents, gaps, sources, synonyms } = await analyze(root);
+const wasm = readFileSync(locations(root).wasm);
+const search = await loadSearch(wasm, buildBlob(documents, synonyms));
 const topIds = (query) => search(query, { limit: 3 }).map((r) => r.id);
 
 test("every item carries its base words and no stored phrase variants", () => {
@@ -100,9 +102,20 @@ test("a fully described item reports no gaps", () => {
   assert.deepEqual(buildDocuments([item]).gaps, []);
 });
 
-test("the engine is built into one wasm file with no runtime install", () => {
-  assert.ok(existsSync(locations(root).wasm));
+test("the same wasm loads a different database without rebuilding", async () => {
+  const subset = buildDocuments(sources.filter((s) => s.id === "refund-policy"));
+  const other = await loadSearch(wasm, buildBlob(subset.documents, synonyms));
+  assert.deepEqual(other("subscription"), []);
+  assert.equal(other("refund")[0].id, "refund-policy");
+  assert.equal(search("subscription")[0].id, "cancel-subscription");
+});
+
+test("the wasm loads with no runtime install", () => {
   assert.equal(existsSync(join(root, "node_modules")), false);
+});
+
+test("a rejected database is an error", async () => {
+  await assert.rejects(loadSearch(wasm, new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9])), /rejected/);
 });
 
 test("no source file imports a bare package", () => {

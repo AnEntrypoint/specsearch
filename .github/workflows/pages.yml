@@ -24,7 +24,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p site
-          cp -r web wasm src site/
+          cp -r web wasm src db site/
           printf '%s\n' '<!doctype html><meta http-equiv="refresh" content="0; url=web/index.html"><a href="web/index.html">specsearch</a>' > site/index.html
 
       - uses: actions/configure-pages@v5

@@ -2,8 +2,7 @@ use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-static DB: &[u8] = include_bytes!("../data/index.bin");
-
+const MAGIC: &[u8] = b"SSDB";
 const FORMAT_VERSION: u32 = 2;
 const FIELD_WEIGHTS: [f64; 6] = [4.0, 3.0, 3.0, 2.5, 1.5, 1.0];
 const FUZZY_CAP: usize = 40;
@@ -20,25 +19,26 @@ const IRREGULAR: &[(&str, &str)] = &[
     ("chose", "choose"), ("chosen", "choose"), ("began", "begin"), ("begun", "begin"),
 ];
 
-struct Reader {
+struct Reader<'a> {
+    data: &'a [u8],
     pos: usize,
 }
 
-impl Reader {
+impl<'a> Reader<'a> {
     fn u32(&mut self) -> u32 {
         let o = self.pos;
         self.pos += 4;
-        u32::from_le_bytes([DB[o], DB[o + 1], DB[o + 2], DB[o + 3]])
+        u32::from_le_bytes([self.data[o], self.data[o + 1], self.data[o + 2], self.data[o + 3]])
     }
 
-    fn bytes(&mut self) -> &'static [u8] {
+    fn bytes(&mut self) -> &'a [u8] {
         let n = self.u32() as usize;
-        let slice = &DB[self.pos..self.pos + n];
+        let slice = &self.data[self.pos..self.pos + n];
         self.pos += n;
         slice
     }
 
-    fn str(&mut self) -> &'static str {
+    fn str(&mut self) -> &'a str {
         std::str::from_utf8(self.bytes()).unwrap_or("")
     }
 
@@ -49,6 +49,7 @@ impl Reader {
 }
 
 struct Db {
+    data: Vec<u8>,
     items: Vec<u32>,
     terms: Vec<u32>,
     postings: usize,
@@ -56,10 +57,14 @@ struct Db {
 }
 
 impl Db {
-    fn open() -> Db {
-        assert!(&DB[0..4] == b"SSDB");
-        let mut r = Reader { pos: 4 };
-        assert!(r.u32() == FORMAT_VERSION);
+    fn open(data: Vec<u8>) -> Result<Db, &'static str> {
+        if data.len() < 8 || &data[0..4] != MAGIC {
+            return Err("not a specsearch database");
+        }
+        let mut r = Reader { data: &data, pos: 4 };
+        if r.u32() != FORMAT_VERSION {
+            return Err("unsupported database version");
+        }
         let n_items = r.u32() as usize;
         let mut items = Vec::with_capacity(n_items);
         for _ in 0..n_items {
@@ -89,20 +94,23 @@ impl Db {
             }
             synonyms.push((key, alts));
         }
-        Db { items, terms, postings, synonyms }
+        Ok(Db { data, items, terms, postings, synonyms })
+    }
+
+    fn reader_at(&self, pos: usize) -> Reader<'_> {
+        Reader { data: &self.data, pos }
     }
 
     fn posting(&self, p: usize) -> u32 {
         let o = self.postings + 4 * p;
-        u32::from_le_bytes([DB[o], DB[o + 1], DB[o + 2], DB[o + 3]])
+        u32::from_le_bytes([self.data[o], self.data[o + 1], self.data[o + 2], self.data[o + 3]])
     }
 
     fn term_ranges(&self, needle: &[u8]) -> Vec<(usize, usize)> {
         let (mut lo, mut hi) = (0usize, self.terms.len());
         while lo < hi {
             let mid = (lo + hi) / 2;
-            let mut r = Reader { pos: self.terms[mid] as usize };
-            if r.bytes() < needle {
+            if self.reader_at(self.terms[mid] as usize).bytes() < needle {
                 lo = mid + 1;
             } else {
                 hi = mid;
@@ -110,7 +118,7 @@ impl Db {
         }
         let mut ranges = Vec::new();
         for i in lo..self.terms.len() {
-            let mut r = Reader { pos: self.terms[i] as usize };
+            let mut r = self.reader_at(self.terms[i] as usize);
             let term = r.bytes();
             if !term.starts_with(needle) {
                 break;
@@ -122,13 +130,13 @@ impl Db {
         ranges
     }
 
-    fn item(&self, k: usize) -> [&'static str; 4] {
-        let mut r = Reader { pos: self.items[k] as usize };
+    fn item(&self, k: usize) -> [&str; 4] {
+        let mut r = self.reader_at(self.items[k] as usize);
         [r.str(), r.str(), r.str(), r.str()]
     }
 
-    fn item_id(&self, k: usize) -> &'static str {
-        Reader { pos: self.items[k] as usize }.str()
+    fn item_id(&self, k: usize) -> &str {
+        self.reader_at(self.items[k] as usize).str()
     }
 }
 
@@ -417,16 +425,27 @@ pub extern "C" fn ss_input(len: u32) -> *mut u8 {
 }
 
 #[no_mangle]
+pub extern "C" fn ss_db_load(len: u32) -> u32 {
+    let mut bytes = INPUT.with(|buf| std::mem::take(&mut *buf.borrow_mut()));
+    bytes.truncate(len as usize);
+    match Db::open(bytes) {
+        Ok(db) => {
+            DB_CELL.with(|cell| *cell.borrow_mut() = Some(db));
+            0
+        }
+        Err(_) => {
+            DB_CELL.with(|cell| *cell.borrow_mut() = None);
+            1
+        }
+    }
+}
+
+#[no_mangle]
 pub extern "C" fn ss_search(len: u32, limit: u32) -> u32 {
     let query = INPUT.with(|buf| String::from_utf8_lossy(&buf.borrow()[..len as usize]).into_owned());
-    let json = DB_CELL.with(|cell| {
-        let mut slot = cell.borrow_mut();
-        if slot.is_none() {
-            *slot = Some(Db::open());
-        }
-        let db = slot.as_ref().unwrap();
-        let hits = run_search(db, &query, limit as usize);
-        to_json(db, &hits)
+    let json = DB_CELL.with(|cell| match cell.borrow().as_ref() {
+        Some(db) => to_json(db, &run_search(db, &query, limit as usize)),
+        None => String::from("[]"),
     });
     OUTPUT.with(|out| {
         let mut out = out.borrow_mut();

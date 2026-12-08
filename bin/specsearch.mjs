@@ -75,7 +75,7 @@ async function main() {
   }
   if (command === "search") {
     const { json, limit, query } = parseSearchArgs(rest);
-    const search = await loadSearch(await readFile(locations(root).wasm));
+    const search = await loadSearch(await readFile(locations(root).wasm), await readFile(locations(root).db));
     const results = search(query, { limit });
     if (json) {
       console.log(JSON.stringify(results, null, 2));

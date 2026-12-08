@@ -2,7 +2,11 @@ import { loadSearch } from "../src/search.mjs";
 
 const input = document.getElementById("q");
 const list = document.getElementById("results");
-const search = await loadSearch(await (await fetch("../wasm/specsearch.wasm")).arrayBuffer());
+const [wasm, db] = await Promise.all([
+  fetch("../wasm/specsearch.wasm").then((r) => r.arrayBuffer()),
+  fetch("../db/specsearch.bin").then((r) => r.arrayBuffer())
+]);
+const search = await loadSearch(wasm, db);
 
 function render() {
   const hits = search(input.value, { limit: 10 });
