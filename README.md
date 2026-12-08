@@ -9,8 +9,6 @@ Search over prepared item documents. The engine is Rust compiled to WebAssembly,
 - build: compiles the engine to wasm32 and writes wasm/specsearch.wasm plus a Brotli copy.
 - runtime (src/search.mjs, web/): loads the wasm and calls it. No install step.
 
-FlexSearch is kept only as a reference in test/reference-search.mjs. The parity test checks that the engine's top result agrees with it on a set of queries.
-
 ## Layout
 
 - data/items/*.json: one source document per item.
