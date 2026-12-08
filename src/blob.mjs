@@ -1,6 +1,6 @@
 import { normalize } from "./normalize.mjs";
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 export const FIELD_SLOTS = 8;
 
 export function fieldValues(doc) {
@@ -53,15 +53,12 @@ export function buildBlob(documents, synonyms) {
     fieldValues(doc).forEach((text, f) => {
       for (const word of normalize(text).split(" ")) {
         if (!word) continue;
-        for (let n = 1; n <= word.length; n++) {
-          const prefix = word.slice(0, n);
-          let owners = vocab.get(prefix);
-          if (!owners) {
-            owners = new Set();
-            vocab.set(prefix, owners);
-          }
-          owners.add(d * FIELD_SLOTS + f);
+        let owners = vocab.get(word);
+        if (!owners) {
+          owners = new Set();
+          vocab.set(word, owners);
         }
+        owners.add(d * FIELD_SLOTS + f);
       }
     });
   });

@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 static DB: &[u8] = include_bytes!("../data/index.bin");
 
-const FORMAT_VERSION: u32 = 1;
+const FORMAT_VERSION: u32 = 2;
 const FIELD_WEIGHTS: [f64; 6] = [4.0, 3.0, 3.0, 2.5, 1.5, 1.0];
 const FUZZY_CAP: usize = 40;
 const KEEP_DOUBLE: &[&str] = &["ll", "ss", "zz", "ff"];
@@ -97,23 +97,29 @@ impl Db {
         u32::from_le_bytes([DB[o], DB[o + 1], DB[o + 2], DB[o + 3]])
     }
 
-    fn find_term(&self, needle: &[u8]) -> Option<(usize, usize)> {
+    fn term_ranges(&self, needle: &[u8]) -> Vec<(usize, usize)> {
         let (mut lo, mut hi) = (0usize, self.terms.len());
         while lo < hi {
             let mid = (lo + hi) / 2;
             let mut r = Reader { pos: self.terms[mid] as usize };
-            let term = r.bytes();
-            match term.cmp(needle) {
-                Ordering::Less => lo = mid + 1,
-                Ordering::Greater => hi = mid,
-                Ordering::Equal => {
-                    let start = r.u32() as usize;
-                    let count = r.u32() as usize;
-                    return Some((start, count));
-                }
+            if r.bytes() < needle {
+                lo = mid + 1;
+            } else {
+                hi = mid;
             }
         }
-        None
+        let mut ranges = Vec::new();
+        for i in lo..self.terms.len() {
+            let mut r = Reader { pos: self.terms[i] as usize };
+            let term = r.bytes();
+            if !term.starts_with(needle) {
+                break;
+            }
+            let start = r.u32() as usize;
+            let count = r.u32() as usize;
+            ranges.push((start, count));
+        }
+        ranges
     }
 
     fn item(&self, k: usize) -> [&'static str; 4] {
@@ -300,7 +306,7 @@ fn query_terms(alternative: &str) -> Vec<String> {
 
 fn collect(db: &Db, form: &str, scores: &mut [f64], touched: &mut Vec<usize>, seen: &mut BTreeSet<u32>) -> usize {
     let mut hits = 0;
-    if let Some((start, count)) = db.find_term(form.as_bytes()) {
+    for (start, count) in db.term_ranges(form.as_bytes()) {
         for p in start..start + count {
             let value = db.posting(p);
             if !seen.insert(value) {
