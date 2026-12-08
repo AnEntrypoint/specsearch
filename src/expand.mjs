@@ -1,5 +1,5 @@
 import { normalize } from "./normalize.mjs";
-import { variantsOf } from "./variants.mjs";
+import { lemmaTerms } from "./lemma.mjs";
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const LIST_FIELDS = ["aliases", "tags", "scenarios"];
@@ -18,16 +18,12 @@ export function validateItem(item) {
   return errors;
 }
 
-export function expandItem(item, synonyms) {
+export function expandItem(item) {
   const errors = validateItem(item);
   if (errors.length) throw new Error((item.id ?? "unknown item") + ": " + errors.join("; "));
   const aliases = item.aliases ?? [];
   const scenarios = item.scenarios ?? [];
   const tags = item.tags ?? [];
-  const queries = new Set();
-  for (const phrase of [item.title, ...aliases, ...scenarios]) {
-    for (const variant of variantsOf(phrase, synonyms)) queries.add(variant);
-  }
   return {
     id: item.id,
     title: item.title.trim(),
@@ -36,6 +32,6 @@ export function expandItem(item, synonyms) {
     aliases: aliases.map(normalize),
     tags: tags.map(normalize),
     scenarios: scenarios.map(normalize),
-    queries: [...queries]
+    words: lemmaTerms([item.title, ...aliases, ...scenarios, ...tags])
   };
 }

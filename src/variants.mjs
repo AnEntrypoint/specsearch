@@ -2,7 +2,7 @@ import { normalize } from "./normalize.mjs";
 
 const MAX_VARIANTS_PER_PHRASE = 300;
 
-function synonymVariants(phrase, synonyms) {
+export function synonymVariants(phrase, synonyms) {
   const out = new Set();
   const padded = " " + phrase + " ";
   for (const [key, alternatives] of Object.entries(synonyms)) {

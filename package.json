@@ -1,20 +1,16 @@
 {
   "name": "specsearch",
-  "version": "0.1.0",
-  "description": "Agent-free search over prepared item documents, indexed with FlexSearch",
+  "version": "0.2.0",
+  "description": "Agent-free search over prepared item documents, indexed with FlexSearch. Buildless: plain ES modules, vendored FlexSearch.",
   "type": "module",
-  "bin": {
-    "specsearch": "bin/specsearch.mjs"
-  },
+  "bin": { "specsearch": "bin/specsearch.mjs" },
   "scripts": {
     "prepwork": "node bin/specsearch.mjs prepwork",
+    "gaps": "node bin/specsearch.mjs gaps",
     "search": "node bin/specsearch.mjs search",
-    "test": "node --test test/search.test.mjs"
+    "serve": "node bin/specsearch.mjs serve",
+    "test": "node --test test/*.test.mjs"
   },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "flexsearch": "0.8.212"
-  }
+  "engines": { "node": ">=18" },
+  "license": "Apache-2.0"
 }
