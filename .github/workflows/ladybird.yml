@@ -1,0 +1,55 @@
+name: ladybird-driver
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.10
+    timeout-minutes: 350
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y autoconf autoconf-archive automake build-essential ccache cmake curl fonts-liberation2 git glslang-tools libdrm-dev libgl1-mesa-dev libncurses-dev libpipewire-0.3-dev libpulse-dev libtool libwayland-dev libxcb-icccm4-dev nasm ninja-build pkg-config python3-venv qt6-base-dev qt6-positioning-dev qt6-tools-dev-tools qt6-wayland tar unzip zip clang-22 lld-22 libedit-dev
+
+      - name: Check out Ladybird
+        uses: actions/checkout@v4
+        with:
+          repository: LadybirdBrowser/ladybird
+          path: ladybird
+          fetch-depth: 1
+
+      - name: Cache vcpkg
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/vcpkg
+            ladybird/Build/vcpkg-release
+          key: vcpkg-${{ hashFiles('ladybird/vcpkg.json', 'ladybird/vcpkg-configuration.json') }}
+          restore-keys: vcpkg-
+
+      - name: Build Ladybird
+        working-directory: ladybird
+        env:
+          CC: clang-22
+          CXX: clang++-22
+        run: python3 Meta/ladybird.py build
+
+      - name: Build the WebDriver service
+        working-directory: ladybird/Build/release
+        run: ninja WebDriver
+
+      - name: Find the driver
+        run: |
+          test -x ladybird/Build/release/bin/ladybird-driver
+          ls -l ladybird/Build/release/bin/ladybird-driver
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ladybird-driver
+          path: ladybird/Build/release/bin/ladybird-driver
+          if-no-files-found: error
