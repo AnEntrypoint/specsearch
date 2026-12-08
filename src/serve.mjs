@@ -15,7 +15,11 @@ export function serve(root, port = 8080) {
   const base = resolve(root);
   return createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
-    const pathname = url.pathname === "/" ? "/web/index.html" : url.pathname;
+    if (url.pathname === "/") {
+      res.writeHead(302, { location: "/web/index.html" }).end();
+      return;
+    }
+    const pathname = url.pathname;
     const target = resolve(join(base, decodeURIComponent(pathname)));
     if (!target.startsWith(base + sep)) {
       res.writeHead(403).end("forbidden");
