@@ -1,6 +1,0 @@
-id: "prd-mxg3wrhx9796"
-kind: "prd"
-title: "Caveats from the Takealot run are handled and tested: render wait (about 45s), titles from URL slugs not card text, LADYBIRD_ROOT default, ladybird.py refuses root, rate limit, skipped pages reported, duplicates across pages"
-body: "Each caveat has a test or a check in the pipeline, and a note in README."
-status: "open"
-createdAt: "2026-12-09T12:30:53.493Z"

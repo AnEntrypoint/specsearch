@@ -1,0 +1,1 @@
+prd-mxg3wrhx9796 resolved caveats tested: test_card_line_mode_skips_quantity_badges OK, test_robots_rules OK, render wait via ready_js, driver raises FileNotFoundError with fetch hint, skipped pages logged in runs.ndjson 2026-12-09T12:38:06.999Z
