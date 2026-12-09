@@ -4,3 +4,4 @@ engine/target/
 
 tools/ladybird/dist/
 data/local/
+__pycache__/

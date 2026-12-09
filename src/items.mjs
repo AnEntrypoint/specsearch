@@ -1,8 +1,8 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 export function itemsPath(root) {
-  return join(root, "data", "items.ndjson");
+  return process.env.SPECSEARCH_ITEMS ? resolve(process.env.SPECSEARCH_ITEMS) : join(root, "data", "items.ndjson");
 }
 
 export function parseNdjson(text) {

@@ -1,5 +1,5 @@
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { buildDocuments } from "./prepwork.mjs";
 import { buildBlob } from "./blob.mjs";
 import { brotliBytes } from "./compress.mjs";
@@ -8,8 +8,8 @@ import { readItems } from "./items.mjs";
 export function locations(root) {
   return {
     synonyms: join(root, "data", "synonyms.json"),
-    db: join(root, "db", "specsearch.bin"),
-    dbCompressed: join(root, "db", "specsearch.bin.br"),
+    db: process.env.SPECSEARCH_DB ? resolve(process.env.SPECSEARCH_DB) : join(root, "db", "specsearch.bin"),
+    dbCompressed: process.env.SPECSEARCH_DB ? resolve(process.env.SPECSEARCH_DB) + ".br" : join(root, "db", "specsearch.bin.br"),
     wasm: join(root, "wasm", "specsearch.wasm")
   };
 }

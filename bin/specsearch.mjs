@@ -38,14 +38,14 @@ async function main() {
   if (command === "prepwork") {
     const { documents, gaps, sizes } = await prepwork(root);
     const words = documents.reduce((n, d) => n + d.words.length, 0);
-    console.log("prepared " + documents.length + " items with " + words + " base words, engine data " + sizes.blob + " bytes");
+    console.log("prepared " + documents.length + " items with " + words + " base words, engine data " + sizes.db + " bytes");
     printGaps(gaps);
     process.exitCode = rest.includes("--strict") && gaps.length ? 1 : 0;
     return;
   }
   if (command === "build") {
     const { documents, gaps, sizes } = await prepwork(root);
-    console.log("prepared " + documents.length + " items, engine data " + sizes.blob + " bytes");
+    console.log("prepared " + documents.length + " items, engine data " + sizes.db + " bytes");
     printGaps(gaps);
     const built = buildWasm(root);
     console.log("wasm/specsearch.wasm " + built.wasm + " bytes, wasm/specsearch.wasm.br " + built.brotli + " bytes");

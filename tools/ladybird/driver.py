@@ -46,6 +46,17 @@ class Driver:
         with open(path, "wb") as f:
             f.write(base64.b64decode(self.req("GET", "/session/%s/screenshot" % self.sid)))
 
+    def wait_for(self, predicate_js, timeout=90, interval=2):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                if self.js("return (function(){ " + predicate_js + " })()"):
+                    return True
+            except RuntimeError:
+                pass
+            time.sleep(interval)
+        raise TimeoutError("condition not met within %ss: %s" % (timeout, predicate_js))
+
     def close(self):
         try:
             self.req("DELETE", "/session/%s" % self.sid)
