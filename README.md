@@ -50,3 +50,7 @@ Drive the browser from Python with tools/ladybird/driver.py (set LADYBIRD_ROOT i
 tools/ladybird/smoke.py runs a short check: it starts the driver, loads a page and runs a script.
 
 Scraped data is not committed. Keep it under data/local/, which is git-ignored.
+
+## Site walking
+
+Walk sites with Ladybird and prepare the results locally: see tools/sitewalk/README.md.

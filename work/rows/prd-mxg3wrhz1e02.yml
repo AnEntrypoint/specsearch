@@ -1,0 +1,6 @@
+id: "prd-mxg3wrhz1e02"
+kind: "prd"
+title: "Prepwork skill: require at least two keyword scenarios and one to three aliases per item, because the gap analysis found 258 items with no keyword and 103 with no aliases"
+body: "The skill states the rule. A re-run of the 20-batch prep reduces those gaps, and the pipeline reports the counts."
+status: "open"
+createdAt: "2026-12-09T12:30:53.495Z"

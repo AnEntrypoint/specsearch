@@ -1,17 +1,24 @@
+import base64
 import http.client
 import json
 import os
 import subprocess
 import time
 
-ROOT = os.environ.get("LADYBIRD_ROOT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist", "squashfs-root")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_ROOT = os.path.join(HERE, "dist", "squashfs-root")
+ROOT = os.environ.get("LADYBIRD_ROOT") or DEFAULT_ROOT
 
 
 class Driver:
     def __init__(self, port=4444):
+        driver = os.path.join(ROOT, "usr", "bin", "ladybird-driver")
+        if not os.path.exists(driver):
+            raise FileNotFoundError(
+                "ladybird-driver not found at %s. Run: node tools/ladybird/fetch.mjs, or set LADYBIRD_ROOT" % driver
+            )
         self.port = port
         env = dict(os.environ, LD_LIBRARY_PATH=os.path.join(ROOT, "usr", "lib"))
-        driver = os.path.join(ROOT, "usr", "bin", "ladybird-driver")
         self.proc = subprocess.Popen(
             [driver, "--headless", "--port", str(port), "--listen-address", "127.0.0.1"],
             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -41,21 +48,20 @@ class Driver:
     def js(self, script, *args):
         return self.req("POST", "/session/%s/execute/sync" % self.sid, {"script": script, "args": list(args)})
 
-    def screenshot(self, path):
-        import base64
-        with open(path, "wb") as f:
-            f.write(base64.b64decode(self.req("GET", "/session/%s/screenshot" % self.sid)))
-
-    def wait_for(self, predicate_js, timeout=90, interval=2):
+    def wait_for(self, expression, timeout=90, interval=2):
         deadline = time.time() + timeout
         while time.time() < deadline:
             try:
-                if self.js("return (function(){ " + predicate_js + " })()"):
+                if self.js("return !!(" + expression + ");"):
                     return True
             except RuntimeError:
                 pass
             time.sleep(interval)
-        raise TimeoutError("condition not met within %ss: %s" % (timeout, predicate_js))
+        raise TimeoutError("condition not met within %ss: %s" % (timeout, expression))
+
+    def screenshot(self, path):
+        with open(path, "wb") as f:
+            f.write(base64.b64decode(self.req("GET", "/session/%s/screenshot" % self.sid)))
 
     def close(self):
         try:

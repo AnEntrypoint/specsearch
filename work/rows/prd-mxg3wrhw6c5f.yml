@@ -1,0 +1,6 @@
+id: "prd-mxg3wrhw6c5f"
+kind: "prd"
+title: "One-command pipeline: walk, merge to items, build a local database with SPECSEARCH_ITEMS and SPECSEARCH_DB, gap report, shopper smoke queries; agent batch plan generated from the store"
+body: "A single command runs the whole chain and prints counts, gaps and smoke-query results. The batch plan for the prep agents is written from the store."
+status: "open"
+createdAt: "2026-12-09T12:30:53.493Z"

@@ -44,3 +44,12 @@ The search index is word based, not phrase based. Verb forms, plurals and irregu
 - Do not invent features the item does not cover.
 - One idea per phrase; do not repeat the title verbatim.
 - Check each batch by reading it once more before running prepwork: a gap-free file can still be a poor one.
+
+
+## Minimum coverage (added after the Takealot run)
+
+- At least two scenarios are one- or two-word keyword phrases.
+- At least one scenario is a question.
+- Each item has one to three aliases: real alternative names a shopper would use. Use an empty list only when none exists.
+
+The gap report checks these. Items that fail them are listed by "prepwork" and "gaps".

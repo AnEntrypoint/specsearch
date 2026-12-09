@@ -1,0 +1,70 @@
+{
+  "site": "takealot",
+  "site_name": "Takealot",
+  "base_url": "https://www.takealot.com",
+  "pages": [
+    "https://www.takealot.com/deals",
+    "https://www.takealot.com/deals/129646",
+    "https://www.takealot.com/deals/129671",
+    "https://www.takealot.com/deals/129649",
+    "https://www.takealot.com/deals/129638",
+    "https://www.takealot.com/deals/129636",
+    "https://www.takealot.com/deals/129635",
+    "https://www.takealot.com/deals/129634",
+    "https://www.takealot.com/deals/129633",
+    "https://www.takealot.com/deals/129632",
+    "https://www.takealot.com/deals/129630",
+    "https://www.takealot.com/promotion/deals",
+    "https://www.takealot.com/promotion/clearancesale",
+    "https://www.takealot.com/alot-for-less"
+  ],
+  "anchor_selector": "a[href*=\"PLID\"]",
+  "card_selector": "div[class*=\"card\"], article, li",
+  "id_pattern": "PLID(\\d+)",
+  "title_mode": "slug",
+  "price_pattern": "R\\s?\\d",
+  "ready_js": "document.readyState === 'complete' && document.body && document.body.innerText.length > 5000",
+  "ready_timeout": 90,
+  "pause_seconds": 3,
+  "disallow": [
+    "/account/*",
+    "/cart/*",
+    "/wishlist/*",
+    "/ajax/*",
+    "/help/page/*",
+    "/help/faq/*",
+    "*sort=ReleaseDate*",
+    "*sort=Price*",
+    "*sort=Rating*",
+    "*filter=Price*",
+    "*filter=Rating*",
+    "*filter=Availability*",
+    "*rows=*"
+  ],
+  "tags": [
+    "takealot",
+    "deal"
+  ],
+  "smoke": [
+    [
+      "savanna dry cider",
+      "savanna"
+    ],
+    [
+      "jameson irish whiskey",
+      "jameson"
+    ],
+    [
+      "eufy bathroom scale",
+      "eufy"
+    ],
+    [
+      "vanish powder",
+      "vanish"
+    ],
+    [
+      "cheap laundry stain remover",
+      "vanish"
+    ]
+  ]
+}
