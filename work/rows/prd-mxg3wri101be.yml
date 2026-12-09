@@ -1,6 +1,0 @@
-id: "prd-mxg3wri101be"
-kind: "prd"
-title: "End to end: run the pipeline on the Takealot profile against the local store, tests pass, pushed to AnEntrypoint/specsearch main"
-body: "Tests pass, the pipeline output is shown in the witness, and the commit is pushed."
-status: "open"
-createdAt: "2026-12-09T12:30:53.497Z"
