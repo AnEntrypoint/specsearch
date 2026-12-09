@@ -40,10 +40,10 @@ jobs:
           restore-keys: vcpkg-
 
       - name: Build Ladybird
-        run: runuser -u builder -- bash -c 'cd /home/runner/work/specsearch/specsearch/ladybird && CC=clang-22 CXX=clang++-22 python3 Meta/ladybird.py build'
+        run: runuser -u builder -- bash -c "cd $GITHUB_WORKSPACE/ladybird && CC=clang-22 CXX=clang++-22 python3 Meta/ladybird.py build"
 
       - name: Build the WebDriver service
-        run: runuser -u builder -- bash -c 'cd /home/runner/work/specsearch/specsearch/ladybird/Build/release && ninja WebDriver'
+        run: runuser -u builder -- bash -c "cd $GITHUB_WORKSPACE/ladybird/Build/release && ninja WebDriver"
 
       - name: Check the driver
         run: |
