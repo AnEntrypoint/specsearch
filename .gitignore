@@ -1,3 +1,6 @@
 runs/
 .playwriter/
 engine/target/
+
+tools/ladybird/dist/
+data/local/

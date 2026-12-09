@@ -33,3 +33,20 @@ Node 18 or later and, to rebuild the wasm, Rust with the wasm32-unknown-unknown 
     npm test
 
 Serve the repository root. The page fetches ../wasm/specsearch.wasm and ../db/specsearch.bin.
+
+## Browser: Ladybird
+
+Ladybird publishes a release manifest at https://download.ladybird.org/releases.json. We use its Linux x86_64 AppImage, which includes the `ladybird-driver` WebDriver service.
+
+    node tools/ladybird/fetch.mjs --dry-run   # show the release and its checksum, download nothing
+    node tools/ladybird/fetch.mjs             # download, verify sha256, extract to tools/ladybird/dist/squashfs-root
+
+The download is verified against the manifest's SHA-256 and removed on mismatch. The files live in tools/ladybird/dist, which is git-ignored.
+
+Drive the browser from Python with tools/ladybird/driver.py (set LADYBIRD_ROOT if the extracted tree is elsewhere):
+
+    cd tools/ladybird && python3 -c "from driver import Driver; d=Driver(); d.goto('https://example.com'); print(d.js('return document.title')); d.close()"
+
+tools/ladybird/smoke.py runs a short check: it starts the driver, loads a page and runs a script.
+
+Scraped data is not committed. Keep it under data/local/, which is git-ignored.
