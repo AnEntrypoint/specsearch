@@ -1,6 +1,0 @@
-id: "prd-mxg3wrhq6a4d"
-kind: "prd"
-title: "Site-walk framework: per-site profile (start pages, card selector, id, title and price extraction, render wait, pause, robots disallow list) so a new site needs only a profile file"
-body: "A new site is added by writing a profile file, with no code change. Profiles live in tools/sitewalk/profiles/."
-status: "open"
-createdAt: "2026-12-09T12:30:53.486Z"
