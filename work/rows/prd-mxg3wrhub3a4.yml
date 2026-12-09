@@ -1,6 +1,0 @@
-id: "prd-mxg3wrhub3a4"
-kind: "prd"
-title: "Takealot as a profile on the framework; output must match the existing 500-deal walk (same ids and titles)"
-body: "Run the profile and compare with data/local/takealot-deals.ndjson: same ids, titles from URL slugs, same counts per page."
-status: "open"
-createdAt: "2026-12-09T12:30:53.490Z"
