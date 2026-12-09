@@ -1,6 +1,0 @@
-id: "prd-mxg3wrhv9eb2"
-kind: "prd"
-title: "Aggregate store: deduplicated records keyed by site and id, with source and scraped_at, merged across runs and resumable; local only under data/local/<site>/"
-body: "Re-running a walk adds only new ids. Records from several sites can coexist. Nothing under data/local is committed."
-status: "open"
-createdAt: "2026-12-09T12:30:53.491Z"
