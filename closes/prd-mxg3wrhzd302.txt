@@ -1,0 +1,1 @@
+prd-mxg3wrhzd302 resolved commit e43bb30: tools/takealot/walk.py removed; superseded local files removed; git ls-files shows code, docs and workflows only 2026-12-09T12:38:07.030Z

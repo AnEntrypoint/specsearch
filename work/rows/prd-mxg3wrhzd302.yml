@@ -1,6 +1,0 @@
-id: "prd-mxg3wrhzd302"
-kind: "prd"
-title: "Housecleaning: remove files the project no longer needs (superseded walker, temporary scripts, stale local outputs, unused helpers); keep data/local and dist ignored"
-body: "git ls-files shows only code, docs, workflows and the committed wasm and db. No stale files remain under tools/."
-status: "open"
-createdAt: "2026-12-09T12:30:53.495Z"
